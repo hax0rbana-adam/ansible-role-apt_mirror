@@ -1,0 +1,70 @@
+---
+- name: Skip this role unless activated
+  ansible.builtin.meta: end_role
+  when: not (apt_mirror_activated | default(false) | bool)
+
+- name: Install mirror dependencies
+  ansible.builtin.apt:
+    name: [debmirror, gnupg, rsync, openssh-client, ca-certificates]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+- name: Ensure mirror directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ apt_mirror_user }}"
+    mode: "0755"
+  loop:
+    - "{{ apt_mirror_base_dir }}"
+    - "{{ apt_mirror_dir }}"
+  become: true
+
+- name: Download the signing key
+  ansible.builtin.get_url:
+    url: "{{ apt_mirror_key_url }}"
+    dest: "{{ apt_mirror_key_file }}"
+    checksum: "{{ apt_mirror_key_checksum | default(omit, true) }}"
+    owner: "{{ apt_mirror_user }}"
+    mode: "0644"
+  become: true
+  register: apt_mirror_key_result
+
+- name: Remove stale keyring when the key changed
+  ansible.builtin.file:
+    path: "{{ apt_mirror_keyring }}"
+    state: absent
+  become: true
+  when: apt_mirror_key_result is changed  # noqa: no-handler - must run before the next task
+
+- name: Dearmor the signing key for debmirror
+  ansible.builtin.command:
+    cmd: "gpg --batch --yes --dearmor -o {{ apt_mirror_keyring }} {{ apt_mirror_key_file }}"
+    creates: "{{ apt_mirror_keyring }}"
+  become: true
+
+- name: Install the systemd service
+  ansible.builtin.template:
+    src: apt-mirror.service.j2
+    dest: "/etc/systemd/system/{{ apt_mirror_name }}.service"
+    mode: "0644"
+  become: true
+  notify: Restart the mirror timer
+
+- name: Install the systemd timer
+  ansible.builtin.template:
+    src: apt-mirror.timer.j2
+    dest: "/etc/systemd/system/{{ apt_mirror_name }}.timer"
+    mode: "0644"
+  become: true
+  notify: Restart the mirror timer
+
+- name: Enable and start the timer
+  ansible.builtin.systemd:
+    name: "{{ apt_mirror_name }}.timer"
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true

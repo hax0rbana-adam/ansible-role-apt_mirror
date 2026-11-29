@@ -1,0 +1,14 @@
+[Unit]
+Description=Mirror {{ apt_mirror_name }} Debian packages and sync to {{ apt_mirror_repo_host }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ apt_mirror_user }}
+WorkingDirectory={{ apt_mirror_base_dir }}
+UMask=0002
+ExecStart=/usr/bin/debmirror --method=https --host={{ apt_mirror_host }} --root={{ apt_mirror_root }} --dist={{ apt_mirror_dist }} --section={{ apt_mirror_section }} --arch={{ apt_mirror_arch }} --nosource --keyring={{ apt_mirror_keyring }} {{ apt_mirror_dir }}
+ExecStart=/usr/bin/find {{ apt_mirror_dir }} -type d -exec chmod g+rx {} \;
+ExecStart=/usr/bin/rsync -av {{ apt_mirror_dir }}/pool/ {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }}:{{ apt_mirror_repo_root }}/pool/
+ExecStart=/usr/bin/rsync -av {{ apt_mirror_dir }}/dists/ {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }}:{{ apt_mirror_repo_root }}/dists/

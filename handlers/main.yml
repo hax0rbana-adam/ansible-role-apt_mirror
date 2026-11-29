@@ -1,0 +1,7 @@
+---
+- name: Restart the mirror timer
+  ansible.builtin.systemd:
+    name: "{{ apt_mirror_name }}.timer"
+    daemon_reload: true
+    state: restarted
+  become: true

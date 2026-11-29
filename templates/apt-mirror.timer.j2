@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily {{ apt_mirror_name }} Debian mirror sync
+
+[Timer]
+OnCalendar={{ apt_mirror_timer_on_calendar }}
+RandomizedDelaySec={{ apt_mirror_timer_random_delay }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

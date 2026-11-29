@@ -1,0 +1,30 @@
+---
+# In case you want this on just one machine in a group, you can disable this
+# at the group level and then enable it in host_vars
+apt_mirror_activated: true
+
+# Who runs the mirror and where it lives.
+apt_mirror_user: aptsigner
+apt_mirror_user_home: /home/aptsigner
+apt_mirror_base_dir: "{{ apt_mirror_user_home }}/apt_mirrors"
+
+# Repository-specific settings. Change these to reuse the role for another repo.
+apt_mirror_name: smallstep
+apt_mirror_key_url: https://packages.smallstep.com/keys/apt/repo-signing-key.gpg
+apt_mirror_key_checksum: "sha256:3ecc63922b7795eb23fdc449ff9396f9114cb3cf186d6f5b53ad4cc3ebfbb11f"
+apt_mirror_host: packages.smallstep.com
+apt_mirror_root: /stable/debian
+apt_mirror_dist: debs
+apt_mirror_section: main
+apt_mirror_arch: amd64
+apt_mirror_repo_host: repo.{{ ansible_domain }}
+apt_mirror_repo_user: aptsigner
+apt_mirror_repo_root: /var/www/html/debian
+
+# Derived paths, in case you want to mirror multiple repos (one mirror per name)
+apt_mirror_dir: "{{ apt_mirror_base_dir }}/{{ apt_mirror_name }}"
+apt_mirror_key_file: "{{ apt_mirror_base_dir }}/{{ apt_mirror_name }}.asc"
+apt_mirror_keyring: "{{ apt_mirror_base_dir }}/{{ apt_mirror_name }}.gpg"
+
+apt_mirror_timer_on_calendar: daily
+apt_mirror_timer_random_delay: 24h
