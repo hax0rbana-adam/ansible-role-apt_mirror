@@ -1,0 +1,11 @@
+--- /usr/bin/debmirror     2026-11-30 09:36:51.040536217 -0600
++++ /usr/bin/debmirror     2026-11-30 09:38:10.004952090 -0600
+@@ -1813,7 +1813,7 @@
+ sub http_get {
+   local $| = 1;
+   my $file=shift;
+-  my $url="$download_method://${host}/${remoteroot}/${file}";
++  my $url = "$download_method://${host}/" . ($remoteroot=="/" ? "" : "$remoteroot/") .  $file;
+   my $ret=1;
+
+   print "$url => " if $debug;

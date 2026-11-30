@@ -11,6 +11,12 @@
     cache_valid_time: 3600
   become: true
 
+# https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=435574
+- name: Patch bug 435574 (which has been outstanding since 2007)
+  ansible.posix.patch:
+    src: bug_435574.patch
+    dest: /usr/bin/debmirror
+
 - name: Ensure mirror directories exist
   ansible.builtin.file:
     path: "{{ item }}"
