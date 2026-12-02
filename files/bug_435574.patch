@@ -5,7 +5,7 @@
    local $| = 1;
    my $file=shift;
 -  my $url="$download_method://${host}/${remoteroot}/${file}";
-+  my $url = "$download_method://${host}/" . ($remoteroot=="/" ? "" : "$remoteroot/") .  $file;
++  my $url = "$download_method://${host}/" . ($remoteroot eq "/" ? "" : "$remoteroot/") .  $file;
    my $ret=1;
 
    print "$url => " if $debug;
