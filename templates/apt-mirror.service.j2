@@ -11,5 +11,4 @@ UMask=0002
 ExecStart=/usr/bin/debmirror --method=https --host={{ apt_mirror_host }} --root={{ apt_mirror_root }} --dist={{ apt_mirror_dist }} --section={{ apt_mirror_section }} --arch={{ apt_mirror_arch }} --nosource --keyring={{ apt_mirror_keyring }} --rsync-extra=none {{ apt_mirror_dir }}
 ExecStart=/usr/bin/find {{ apt_mirror_dir }} -type d -exec chmod g+rx {} \;
 ExecStart=/usr/bin/ssh {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }} "mkdir -p {{ apt_mirror_repo_root }}"
-ExecStart=/usr/bin/rsync -av {{ apt_mirror_dir }}/pool/ {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }}:{{ apt_mirror_repo_root }}/pool/
-ExecStart=/usr/bin/rsync -av {{ apt_mirror_dir }}/dists/ {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }}:{{ apt_mirror_repo_root }}/dists/
+ExecStart=/usr/bin/rsync -av {{ apt_mirror_dir }}/ {{ apt_mirror_repo_user }}@{{ apt_mirror_repo_host }}:{{ apt_mirror_repo_root }}/
