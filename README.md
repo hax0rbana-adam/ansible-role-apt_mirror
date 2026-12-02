@@ -1,6 +1,9 @@
 A simple role to mirror apt repositories in a way that is apt-aware and will
 minimize bandwidth for both you and the upstream repo.
 
+**Note**: An apt repo is just a web server serving up static files in a
+particular directory structure. Any web server will do (Nginx, Apache, etc.).
+
 The expectation is that this will run on some machine other than your apt repo.
 This is because a partial download on your apt server itself could leave your
 repo in an inconsistent state. That's why it runs on another machine and only
@@ -51,6 +54,22 @@ from InfluxData:
       apt_mirror_dist: stable
       apt_mirror_repo_root: /var/www/html/influxdata
 ```
+
+Using the InfluxData example above, your apt source lists would then be able
+to be changed from:
+
+```
+deb [signed-by=/usr/share/keyrings/influxdata-archive.gpg] https://repos.influxdata.com/debian stable main
+```
+
+to something like this:
+
+```
+deb [signed-by=/usr/share/keyrings/influxdata-archive.gpg] https://repo.example.org/influxdata/debian stable main
+```
+
+That uses your copy of the repo to download the files, but all the trust is
+still rooted in the influx data PGP key.
 
 # Official repo location
 All activity takes place on the official GitLab instance:
