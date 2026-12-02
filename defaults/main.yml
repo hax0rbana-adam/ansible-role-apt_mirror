@@ -19,7 +19,7 @@ apt_mirror_section: main
 apt_mirror_arch: amd64
 apt_mirror_repo_host: repo.{{ ansible_domain }}
 apt_mirror_repo_user: aptsigner
-apt_mirror_repo_root: /var/www/html/{{ apt_mirror_name }}/{{ apt_mirror_root }}
+apt_mirror_repo_root: /var/www/html/{{ apt_mirror_name }}{{ apt_mirror_root }}
 
 # Derived paths, in case you want to mirror multiple repos (one mirror per name)
 apt_mirror_dir: "{{ apt_mirror_base_dir }}/{{ apt_mirror_name }}"
