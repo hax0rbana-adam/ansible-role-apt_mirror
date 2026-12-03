@@ -28,6 +28,12 @@
     - "{{ apt_mirror_dir }}"
   become: true
 
+- name: Copy over the script to make by-hash symlinks
+  ansible.builtin.copy:
+    src: files/create-acquire-by-hash-symlinks.sh
+    dest: "{{ apt_mirror_base_dir }}"
+    mode: "750"
+
 - name: Download the signing key
   ansible.builtin.get_url:
     url: "{{ apt_mirror_key_url }}"
